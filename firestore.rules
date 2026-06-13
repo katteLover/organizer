@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global default-deny catch-all rule
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Category fields & user validation blueprint
+    function isValidCategory(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 50
+        && data.color is string && data.color.size() <= 50
+        && data.icon is string && data.icon.size() <= 50
+        && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    // Expense fields validation blueprint
+    function isValidExpense(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.vendor is string && data.vendor.size() > 0 && data.vendor.size() <= 100
+        && data.date is string && data.date.size() == 10
+        && data.amount is number && data.amount >= 0
+        && data.currency is string && data.currency.size() <= 10
+        && data.category is string && data.category.size() <= 100
+        && data.userId is string && data.userId == request.auth.uid
+        && (!data.keys().hasAny(['categoryId']) || data.categoryId is string)
+        && (!data.keys().hasAny(['imageUrl']) || data.imageUrl is string)
+        && (!data.keys().hasAny(['notes']) || data.notes is string);
+    }
+
+    match /categories/{categoryId} {
+      allow read, list: if isSignedIn() && isOwner(resource.data.userId);
+      allow create: if isSignedIn() && isValidId(categoryId) && isValidCategory(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(categoryId) && isValidCategory(request.resource.data) && isOwner(resource.data.userId) && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isSignedIn() && isValidId(categoryId) && isOwner(resource.data.userId);
+    }
+
+    match /expenses/{expenseId} {
+      allow read, list: if isSignedIn() && isOwner(resource.data.userId);
+      allow create: if isSignedIn() && isValidId(expenseId) && isValidExpense(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if isSignedIn() && isValidId(expenseId) && isValidExpense(request.resource.data) && isOwner(resource.data.userId) && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.updatedAt == request.time;
+      allow delete: if isSignedIn() && isValidId(expenseId) && isOwner(resource.data.userId);
+    }
+  }
+}

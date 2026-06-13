@@ -1,0 +1,10 @@
+{
+  "name": "Gestor de Gastos",
+  "description": "Una aplicación web intuitiva y visual para gestionar tus gastos mensuales con escaneo inteligente de comprobantes mediante IA.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

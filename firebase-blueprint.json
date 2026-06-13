@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "category": {
+      "title": "Category",
+      "description": "Custom spend categories configured by the user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "color": { "type": "string" },
+        "icon": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "color", "icon", "userId", "createdAt"]
+    },
+    "expense": {
+      "title": "Expense",
+      "description": "Financial transaction entries, can contain receipts uploaded to Firebase Storage and processed with Gemini.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "vendor": { "type": "string" },
+        "date": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "category": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "notes": { "type": "string" },
+        "isScanned": { "type": "boolean" },
+        "imageUrl": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "vendor", "date", "amount", "currency", "category", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": "category",
+      "description": "Custom user categories for expense classification."
+    },
+    "/expenses/{expenseId}": {
+      "schema": "expense",
+      "description": "Registered expenses by users."
+    }
+  }
+}
